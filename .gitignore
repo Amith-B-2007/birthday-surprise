@@ -1,0 +1,12 @@
+# Private Vercel config & environment secrets
+.vercel
+.env*
+
+# Private local uploads (never commit to GitHub)
+photos/shared/
+music/shared/
+
+# Python cache & local IDE settings
+__pycache__/
+*.pyc
+.claude/

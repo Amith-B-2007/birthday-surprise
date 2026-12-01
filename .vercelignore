@@ -1,0 +1,21 @@
+# Not part of the website: local tooling that should not be published
+.claude
+make_preview.py
+serve.py
+
+# Photos and songs people added while the site ran on this computer. They are
+# private to the links that name them and must never be published with the site.
+photos/shared
+music/shared
+
+# Private Vercel settings and access tokens on this computer
+.vercel
+.env*
+.gitignore
+
+# Python's compiled copies of the tools above, and this write-up
+__pycache__
+DEPLOYMENT.md
+SETUP.md
+apps-script
+sheet-template.csv

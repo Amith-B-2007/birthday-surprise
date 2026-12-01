@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#0b0716">
+  <title>One-Tap Birthday Wishes 🎂</title>
+  <!-- preview:start (written by make_preview.py: change config.js and run it again) -->
+  <meta name="description" content="One-tap birthday wish sender for WhatsApp, SMS, and Email ✨">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="One-Tap Birthday Wishes 🎂">
+  <meta property="og:description" content="Send a birthday wish with a quote on WhatsApp, SMS, and Email in one tap ✨">
+  <meta property="og:image" content="https://amith-birthday-surprise.vercel.app/preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="og:url" content="https://amith-birthday-surprise.vercel.app/">
+  <!-- preview:end -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fredoka:wght@400;500;600;700&family=Pacifico&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="send">
+  <!-- Glowing Aura night sky backdrop -->
+  <div class="sky" aria-hidden="true">
+    <div class="night-sky" id="night-sky"></div>
+    <div class="aurora"><i></i><i></i><i></i><i></i></div>
+    <div class="sparkles" id="sparkles"></div>
+  </div>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+  <div id="float-layer" aria-hidden="true"></div>
+
+  <!-- Top utility bar -->
+  <header class="send-topbar">
+    <button id="compose-btn" class="tool-btn tool-test" type="button">✍️ New / Edit Person</button>
+    <div class="topbar-right">
+      <button id="save-contact-btn" class="tool-btn" type="button">⭐ Save Contact</button>
+      <a href="old-site/" id="open-surprise-top" class="tool-btn tool-link">🎁 Surprise Site</a>
+    </div>
+  </header>
+
+  <main class="send-main">
+    <section class="send-card" aria-labelledby="wish-heading">
+      <!-- Saved Contacts & Upcoming Birthdays Bar -->
+      <div class="roster-bar" id="roster-bar">
+        <div class="roster-head">
+          <span class="roster-title">👥 Saved &amp; Upcoming Birthdays</span>
+          <label class="mini-btn csv-label">
+            📥 Import CSV
+            <input id="csv-import-input" type="file" accept=".csv,text/csv" hidden>
+          </label>
+        </div>
+        <div class="roster-chips" id="roster-chips"></div>
+        <div class="quick-send-rels" id="quick-send-rels"></div>
+      </div>
+
+      <div class="send-header">
+        <p class="eyebrow" id="wish-eyebrow">🎂 One-Tap Birthday Wish</p>
+        <h1 class="title" id="wish-heading">
+          <span class="title-line">Send birthday wishes to</span>
+          <span class="script" id="wish-name">Sister</span>
+        </h1>
+        <div class="contact-pills" id="contact-pills"></div>
+        <div class="calendar-bar" id="calendar-bar">
+          <span class="next-bday-pill" id="next-bday-pill">⏳ Set birthday date in ✍️ Edit Person</span>
+          <a id="gcal-add-btn" class="mini-btn cal-btn" href="#" target="_blank" rel="noopener">📅 Google Calendar</a>
+          <button id="ics-download-btn" class="mini-btn cal-btn" type="button">📲 Save .ICS Reminder</button>
+        </div>
+      </div>
+
+      <!-- Quote card with 1-tap shuffle -->
+      <div class="quote-box" id="quote-box">
+        <div class="quote-box-top">
+          <span class="quote-tag" id="quote-tag">💬 Birthday Quote</span>
+          <button id="shuffle-quote-btn" class="mini-btn" type="button">🎲 New quote</button>
+        </div>
+        <blockquote id="quote-text"></blockquote>
+        <cite id="quote-author"></cite>
+      </div>
+
+      <!-- Editable message + email subject -->
+      <div class="editor-box">
+        <!-- Tone / Vibe Switcher & Surprise Link Toggle -->
+        <div class="tone-toolbar">
+          <div class="tone-pills" id="tone-pills" role="group" aria-label="Message tone">
+            <button type="button" class="tone-pill active" data-tone="heartfelt">💖 Heartfelt</button>
+            <button type="button" class="tone-pill" data-tone="funny">😂 Funny</button>
+            <button type="button" class="tone-pill" data-tone="short">✨ Short &amp; Sweet</button>
+            <button type="button" class="tone-pill" data-tone="formal">🌟 Formal</button>
+          </div>
+          <label class="surprise-toggle" id="surprise-toggle-wrap">
+            <input type="checkbox" id="include-surprise-chk">
+            <span>🎁 Attach Personalized Surprise Site Link</span>
+          </label>
+        </div>
+
+        <div class="editor-head">
+          <label for="wish-message">Message (WhatsApp, SMS &amp; Email)</label>
+          <span class="char-meta" id="char-meta">0 chars</span>
+        </div>
+        <textarea id="wish-message" rows="6" maxlength="2000" placeholder="Write your birthday wish here..."></textarea>
+        <div class="editor-tools">
+          <button id="short-sms-btn" class="text-btn" type="button">✂️ Make concise for SMS</button>
+          <button id="reset-msg-btn" class="text-btn" type="button">↺ Reset default</button>
+        </div>
+
+        <label class="subject-row" id="subject-row">
+          <span>Email Subject</span>
+          <input id="wish-subject" type="text" maxlength="120" placeholder="Happy Birthday! 🎂">
+        </label>
+      </div>
+
+      <!-- One-tap channel buttons -->
+      <div class="channel-list" role="group" aria-label="Send channels">
+        <p class="channel-progress" id="channel-progress">Tap each button to open the app with your message pre-filled:</p>
+
+        <a id="btn-wa" class="channel-btn channel-wa" href="#" target="_blank" rel="noopener">
+          <span class="ch-icon" aria-hidden="true">💬</span>
+          <span class="ch-body">
+            <strong>Send on WhatsApp</strong>
+            <small id="meta-wa">Opens WhatsApp chat with message ready</small>
+          </span>
+          <span class="ch-status" id="status-wa">Send →</span>
+        </a>
+
+        <a id="btn-sms" class="channel-btn channel-sms" href="#">
+          <span class="ch-icon" aria-hidden="true">📱</span>
+          <span class="ch-body">
+            <strong>Send Normal SMS</strong>
+            <small id="meta-sms">Opens your phone's SMS app</small>
+          </span>
+          <span class="ch-status" id="status-sms">Send →</span>
+        </a>
+
+        <div class="email-group" id="email-group">
+          <a id="btn-email" class="channel-btn channel-email" href="#">
+            <span class="ch-icon" aria-hidden="true">✉️</span>
+            <span class="ch-body">
+              <strong>Send Email</strong>
+              <small id="meta-email">Opens your email app with subject &amp; body</small>
+            </span>
+            <span class="ch-status" id="status-email">Send →</span>
+          </a>
+          <a id="btn-gmail" class="gmail-web-link" href="#" target="_blank" rel="noopener">Or open in Gmail Web ↗</a>
+        </div>
+      </div>
+
+      <!-- Card Theme Picker + Extra actions: Copy text / Greeting Card Image / Web Share / Reset ticks -->
+      <div class="card-theme-row" id="card-theme-row">
+        <span class="card-theme-label">🎨 Card Theme:</span>
+        <div class="card-theme-pills" role="group" aria-label="Greeting card image theme">
+          <button type="button" class="mini-btn theme-pill active" data-theme="cosmic">🌌 Cosmic Aura</button>
+          <button type="button" class="mini-btn theme-pill" data-theme="gold">👑 Royal Gold</button>
+          <button type="button" class="mini-btn theme-pill" data-theme="pastel">🌸 Pastel Rose</button>
+        </div>
+      </div>
+      <div class="extra-actions extra-actions-3">
+        <button id="copy-msg-btn" class="btn btn-ghost" type="button">📋 Copy Message</button>
+        <button id="download-card-btn" class="btn btn-ghost" type="button">🖼️ Save Card PNG</button>
+        <button id="share-msg-btn" class="btn btn-ghost" type="button">📤 Share…</button>
+      </div>
+      <button id="clear-sent-btn" class="text-btn clear-sent" type="button" hidden>↺ Clear "Sent ✓" checkmarks</button>
+    </section>
+  </main>
+
+  <!-- Quick Compose / Edit Contact sheet -->
+  <div class="sheet" id="compose-sheet" role="dialog" aria-modal="true" aria-labelledby="compose-title" hidden>
+    <form class="sheet-card" id="compose-form">
+      <header class="sheet-head">
+        <button class="sheet-close" id="compose-close" type="button" aria-label="Close">✕</button>
+        <div>
+          <p class="step-count">Quick Compose &amp; Link Builder</p>
+          <h2 id="compose-title">Who is the birthday wish for?</h2>
+        </div>
+      </header>
+
+      <label class="field">
+        <span>Their name</span>
+        <input id="comp-name" type="text" maxlength="40" autocomplete="off" placeholder="e.g. Bestie">
+      </label>
+
+      <fieldset class="field">
+        <legend>Relation (picks the quote &amp; tone)</legend>
+        <div class="chips" id="comp-relations"></div>
+      </fieldset>
+
+      <div class="comp-grid">
+        <label class="field">
+          <span>Phone (WhatsApp &amp; SMS)</span>
+          <input id="comp-phone" type="tel" maxlength="20" autocomplete="off" placeholder="e.g. 9876543210">
+        </label>
+        <label class="field">
+          <span>Turning age (optional)</span>
+          <input id="comp-age" type="number" min="1" max="120" placeholder="e.g. 25">
+        </label>
+      </div>
+
+      <div class="comp-grid">
+        <label class="field">
+          <span>Birthday Day (optional)</span>
+          <input id="comp-day" type="number" min="1" max="31" placeholder="Day (1-31)">
+        </label>
+        <label class="field">
+          <span>Birthday Month (optional)</span>
+          <select id="comp-month">
+            <option value="">Month…</option>
+            <option value="1">January</option>
+            <option value="2">February</option>
+            <option value="3">March</option>
+            <option value="4">April</option>
+            <option value="5">May</option>
+            <option value="6">June</option>
+            <option value="7">July</option>
+            <option value="8">August</option>
+            <option value="9">September</option>
+            <option value="10">October</option>
+            <option value="11">November</option>
+            <option value="12">December</option>
+          </select>
+        </label>
+      </div>
+
+      <label class="field">
+        <span>Email address</span>
+        <input id="comp-email" type="email" maxlength="100" autocomplete="off" placeholder="e.g. friend@gmail.com">
+      </label>
+
+      <label class="field">
+        <span>Personal note (optional, added to the wish)</span>
+        <input id="comp-note" type="text" maxlength="200" autocomplete="off" placeholder="e.g. Can't wait for our Goa trip!">
+      </label>
+
+      <label class="field">
+        <span>One-tap link for this person</span>
+        <input id="comp-link" type="text" readonly>
+      </label>
+
+      <div class="sheet-foot">
+        <div class="step-nav">
+          <button class="btn btn-ghost" id="comp-copy-link" type="button">📋 Copy Link</button>
+          <button class="btn" id="comp-apply" type="submit">✨ Load Wish</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <footer class="credit">
+    <span class="badge">Built by <strong id="built-by">Amith</strong></span>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="send.js"></script>
+</body>
+</html>

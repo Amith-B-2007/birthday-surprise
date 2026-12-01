@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Birthday Reminder</title>
+</head>
+<body style="margin:0;padding:24px 12px;background-color:#0b0716;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#f7f2ff;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;margin:0 auto;background:#160e2c;border:1px solid rgba(255,255,255,0.14);border-radius:24px;overflow:hidden;">
+    <tr>
+      <td style="padding:26px 24px 18px;text-align:center;background:linear-gradient(135deg,rgba(255,46,136,0.22),rgba(124,58,237,0.24));">
+        <div style="display:inline-block;padding:5px 14px;border-radius:999px;background:rgba(255,255,255,0.1);color:#ffd6e8;font-size:13px;font-weight:600;">
+          🎂 <?= headerBadge ?>
+        </div>
+        <h1 style="margin:12px 0 4px;font-size:24px;color:#ffffff;"><?= titleText ?></h1>
+        <p style="margin:0;font-size:14px;color:#d8c8f8;">Tap <strong>Send Wishes</strong> to open WhatsApp, SMS &amp; Email with the message pre-filled.</p>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:20px 20px 8px;">
+        <? for (var i = 0; i < items.length; i++) { var item = items[i]; ?>
+          <div style="margin-bottom:18px;padding:18px;border:1px solid rgba(255,255,255,0.14);border-radius:18px;background:#1e1438;">
+            <div style="font-size:13px;color:#ffb3d2;font-weight:600;margin-bottom:4px;">
+              <?= item.relationEmoji ?> <?= item.relationLabel ?><? if (item.age) { ?> · Turning <?= item.age ?><? } ?>
+            </div>
+            <h2 style="margin:0 0 10px;font-size:22px;color:#ffffff;"><?= item.name ?></h2>
+            <div style="margin-bottom:12px;padding:12px 14px;border-left:3px solid #ff5fa2;background:rgba(255,255,255,0.05);border-radius:8px;font-style:italic;color:#f3e8ff;font-size:14px;">
+              "<?= item.quoteText ?>"
+              <? if (item.quoteAuthor) { ?>
+                <div style="margin-top:4px;font-style:normal;font-weight:600;font-size:12px;color:#c4a8ff;">— <?= item.quoteAuthor ?></div>
+              <? } ?>
+            </div>
+            <div style="margin-bottom:14px;padding:12px;border-radius:10px;background:rgba(0,0,0,0.28);font-size:13px;line-height:1.5;color:#e9d8fd;white-space:pre-line;"><?= item.message ?></div>
+            <div style="text-align:center;margin-bottom:10px;">
+              <a href="<?= item.sendPageUrl ?>" target="_blank" style="display:block;padding:14px 20px;border-radius:999px;background:linear-gradient(100deg,#ff4d8d,#ff6f61 55%,#ffa64d);color:#ffffff;text-decoration:none;font-weight:700;font-size:16px;">
+                🎂 Send Wishes (WhatsApp, SMS &amp; Email) →
+              </a>
+            </div>
+            <div style="text-align:center;font-size:12px;color:#c4a8ff;">
+              Quick links:
+              <a href="<?= item.waDirectUrl ?>" target="_blank" style="color:#4ade80;text-decoration:underline;margin:0 6px;">💬 WhatsApp Direct</a>
+              ·
+              <a href="<?= item.mailtoDirectUrl ?>" target="_blank" style="color:#ff9ccb;text-decoration:underline;margin:0 6px;">✉️ Email Direct</a>
+            </div>
+          </div>
+        <? } ?>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:12px 24px 22px;text-align:center;font-size:12px;color:#9a8ab8;">
+        Built by <?= senderName ?> · One-Tap Birthday Automation
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

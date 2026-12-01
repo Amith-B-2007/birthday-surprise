@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#0b0716">
+  <title>A Birthday Surprise 🎂</title>
+  <meta name="description" content="Someone made something special just for you. Tap to open ✨">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="A birthday surprise, just for you 🎂">
+  <meta property="og:description" content="Someone made something special just for you. Tap to open ✨">
+  <meta property="og:image" content="https://amith-birthday-surprise.vercel.app/preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="og:url" content="https://amith-birthday-surprise.vercel.app/old-site/">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="../icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fredoka:wght@400;500;600;700&family=Pacifico&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body data-screen="countdown">
+  <div class="sky" aria-hidden="true">
+    <div class="night-sky" id="night-sky"></div>
+    <div class="aurora"><i></i><i></i><i></i><i></i></div>
+    <div class="sparkles" id="sparkles"></div>
+    <div class="beam beam-left"></div>
+    <div class="beam beam-right"></div>
+  </div>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+  <div id="float-layer" aria-hidden="true"></div>
+
+  <div class="creator-tools" id="creator-tools" hidden>
+    <a href="../" class="tool-btn tool-link">← One-Tap Wishes</a>
+    <button id="test-btn" class="tool-btn tool-test" type="button">🎂 Test Birthday</button>
+    <button id="setup-btn" class="tool-btn" type="button">✏️ Personalise</button>
+  </div>
+  <button id="sound-btn" class="sound-btn" type="button" aria-label="Mute music" hidden>🔊</button>
+
+  <main>
+    <section id="screen-countdown" class="screen active">
+      <span class="deco d1" aria-hidden="true">🎈</span>
+      <span class="deco d2" aria-hidden="true">🎁</span>
+      <span class="deco d3" aria-hidden="true">🧁</span>
+      <span class="deco d4" aria-hidden="true">🎀</span>
+      <span class="deco d5" aria-hidden="true">⭐</span>
+      <span class="deco d6" aria-hidden="true">🍭</span>
+
+      <p class="eyebrow" id="eyebrow"></p>
+      <h1 class="title" id="cd-title">
+        <span class="title-line">Counting down to</span>
+        <span class="script" id="cd-name"></span>
+        <span class="title-line">special day 🎂</span>
+      </h1>
+      <p class="subtitle" id="subtitle"></p>
+
+      <div class="countdown" id="countdown" role="timer">
+        <div class="tile" id="tile-days" hidden><span class="num" id="cd-days">00</span><span class="lbl">Days</span></div>
+        <div class="tile"><span class="num" id="cd-hours">00</span><span class="lbl">Hours</span></div>
+        <div class="tile"><span class="num" id="cd-minutes">00</span><span class="lbl">Minutes</span></div>
+        <div class="tile"><span class="num" id="cd-seconds">00</span><span class="lbl">Seconds</span></div>
+      </div>
+      <p class="its-bday" id="its-birthday" hidden>🎉 <span>It's Your Birthday!</span> 🎉</p>
+
+      <p class="teaser" id="teaser">✨ Your surprise opens at midnight ✨</p>
+      <p class="hint" id="hint">Come back when the timer reaches zero 💫</p>
+      <button id="celebrate-btn" class="btn" type="button" disabled>🔒 Opens on your birthday</button>
+
+      <!-- Creator-only 1-tap relation switcher (hidden on recipient shared links) -->
+      <div class="quick-rel-bar" id="quick-rel-bar" hidden>
+        <span class="quick-rel-label">Quick switch who it's for:</span>
+        <div class="quick-rel-pills" id="quick-rel-pills"></div>
+      </div>
+    </section>
+
+    <section id="screen-questions" class="screen">
+      <div class="q-card" id="q-card">
+        <div class="q-emoji" id="q-emoji" aria-hidden="true"></div>
+        <h2 id="q-text"></h2>
+        <div class="q-actions" id="q-actions"></div>
+        <div class="dots" id="q-dots" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <section id="screen-decorate" class="screen">
+      <h2 class="decor-title">Let's Celebrate!</h2>
+      <p class="decor-sub">Tap the big button, one step at a time</p>
+      <div class="tracker" id="tracker" aria-hidden="true"></div>
+      <button id="decor-btn" class="btn" type="button"></button>
+      <div class="lights" id="lights" aria-hidden="true"></div>
+      <div class="bunting" id="bunting" aria-hidden="true"></div>
+      <div class="cake-wrap">
+        <p class="cake-hint" id="cake-hint" hidden>Tap or swipe the candles, shake your phone, or use 🎤 mic 💨</p>
+        <div class="mic-blow-bar" id="mic-blow-bar" hidden>
+          <div class="blow-btn-row">
+            <button id="tap-blow-btn" class="mini-btn blow-action-btn" type="button">💨 Blow Candles</button>
+            <button id="mic-blow-btn" class="mini-btn mic-btn" type="button">🎤 Use Mic</button>
+            <button id="relight-btn" class="mini-btn" type="button" hidden>🔥 Relight</button>
+          </div>
+          <div class="mic-meter" id="mic-meter" hidden aria-hidden="true"><i id="mic-level"></i></div>
+        </div>
+        <div class="cake" id="cake" role="button" tabindex="0" aria-label="Blow out the candles">
+          <span class="cake-age-topper" id="cake-age-topper" hidden></span>
+          <span class="candles" id="candles"><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="tier t1"></span>
+          <span class="tier t2"></span>
+          <span class="tier t3"></span>
+          <span class="plate"></span>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-message" class="screen">
+      <h2 class="msg-title"><span aria-hidden="true">💗</span> A Message From My Heart</h2>
+      <div class="card" id="card">
+        <span class="pin" aria-hidden="true"></span>
+        <div class="card-inside" id="card-inside"></div>
+        <div class="door left" aria-hidden="true"></div>
+        <div class="door right" aria-hidden="true"></div>
+        <button class="seal" id="card-open" type="button" aria-label="Open the card">♥</button>
+        <span class="seal-hint" aria-hidden="true">Tap to open</span>
+      </div>
+
+      <!-- Optional Voice Note Greeting Player -->
+      <div class="voice-wish-box" id="voice-wish-box" hidden>
+        <button id="play-voice-wish-btn" class="btn btn-lilac voice-wish-btn" type="button">🔊 Hear My Voice Wish</button>
+      </div>
+
+      <!-- Interactive Tap-to-Unwrap Virtual Gift Box -->
+      <div class="gift-box-card" id="gift-box-card">
+        <button class="gift-unwrap-btn" id="gift-unwrap-btn" type="button">
+          <span class="gift-box-icon" id="gift-box-icon" aria-hidden="true">🎁</span>
+          <span class="gift-box-title" id="gift-box-title">Tap to Unwrap Your Birthday Gift! ✨</span>
+          <span class="gift-box-sub" id="gift-box-sub">A special birthday voucher waiting inside…</span>
+        </button>
+        <div class="gift-revealed" id="gift-revealed" hidden>
+          <span class="gift-coupon-badge">🎟️ BIRTHDAY GIFT VOUCHER</span>
+          <p class="gift-coupon-text" id="gift-coupon-text"></p>
+          <small class="gift-coupon-foot" id="gift-coupon-foot"></small>
+        </div>
+      </div>
+
+      <div class="msg-actions">
+        <button id="memories-btn" class="btn" type="button">📸 View Our Memories</button>
+        <button id="save-letter-btn" class="btn btn-ghost" type="button">🖼️ Save Letter as Image</button>
+      </div>
+    </section>
+
+    <section id="screen-memories" class="screen">
+      <h2 class="msg-title"><span aria-hidden="true">📸</span> Our Memories</h2>
+      <p class="mem-sub">A few moments I'll always treasure</p>
+      <div class="mem-toolbar">
+        <button id="slideshow-btn" class="mini-btn slideshow-start-btn" type="button">🎞️ Play Slideshow</button>
+        <button id="sky-firework-btn" class="mini-btn" type="button">🎆 Launch Fireworks</button>
+      </div>
+      <div class="gallery" id="gallery"></div>
+      <p class="mem-end">Happy Birthday once again, <span class="name" id="mem-name"></span>! 🎂</p>
+      <a id="reply-btn" class="btn" target="_blank" rel="noopener">💌 Send a reply</a>
+      <button id="save-keepsake-btn" class="btn btn-ghost" type="button">🖼️ Download Birthday Keepsake</button>
+      <button id="back-btn" class="btn btn-ghost" type="button">← Back to Message</button>
+    </section>
+  </main>
+
+  <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Memories" hidden>
+    <button class="viewer-close" id="viewer-close" type="button" aria-label="Close">✕</button>
+    <figure class="viewer-card" id="viewer-card">
+      <div class="viewer-picture" id="viewer-picture"></div>
+      <figcaption id="viewer-caption"></figcaption>
+    </figure>
+    <div class="viewer-bar">
+      <button class="viewer-nav" id="viewer-prev" type="button" aria-label="Previous memory">‹</button>
+      <span class="viewer-count" id="viewer-count"></span>
+      <button class="mini-btn viewer-auto-btn" id="viewer-auto-btn" type="button">▶ Auto-Play</button>
+      <button class="viewer-nav" id="viewer-next" type="button" aria-label="Next memory">›</button>
+    </div>
+  </div>
+
+  <div class="sheet" id="setup" role="dialog" aria-modal="true" aria-labelledby="setup-title" hidden>
+    <form class="sheet-card" id="setup-form">
+      <header class="sheet-head">
+        <button class="sheet-close" id="setup-close" type="button" aria-label="Close">✕</button>
+        <div>
+          <p class="step-count" id="setup-step-count"></p>
+          <h2 id="setup-title"></h2>
+        </div>
+      </header>
+      <ol class="step-dots" id="setup-dots" aria-hidden="true"><li></li><li></li><li></li><li></li></ol>
+
+      <section class="step" data-title="Who is it for?">
+        <label class="field">
+          <span>Their name</span>
+          <input id="setup-name" type="text" maxlength="30" autocomplete="off" enterkeyhint="next" placeholder="e.g. Bestie">
+        </label>
+
+        <fieldset class="field">
+          <legend>They are your</legend>
+          <div class="chips" id="setup-relations"></div>
+          <input id="setup-other" type="text" maxlength="20" autocomplete="off" enterkeyhint="done" placeholder="e.g. cousin, teacher" aria-label="Who is it for" hidden>
+        </fieldset>
+
+        <div class="field">
+          <span>Their birthday &amp; turning age (optional)</span>
+          <div class="date-age-row">
+            <select id="setup-day" aria-label="Day"></select>
+            <select id="setup-month" aria-label="Month"></select>
+            <input id="setup-age" type="number" min="1" max="120" placeholder="Age (e.g. 22)" aria-label="Turning age">
+          </div>
+        </div>
+      </section>
+
+      <section class="step" data-title="Your message" hidden>
+        <div class="field">
+          <span>Your message</span>
+          <textarea id="setup-message" rows="7" maxlength="1500" placeholder="Write your birthday message. Start a new line for a new paragraph."></textarea>
+          <button class="text-btn" id="setup-message-reset" type="button" hidden>↺ Go back to the suggested message</button>
+        </div>
+
+        <div class="field">
+          <span>🎁 Virtual Gift Voucher (unwrapped inside the card)</span>
+          <div class="chips gift-preset-chips" id="setup-gift-presets">
+            <button type="button" class="mini-btn gift-preset" data-gift="🍽️ 1 Free Birthday Dinner &amp; Dessert Treat on Me! ✨">🍽️ Dinner Treat</button>
+            <button type="button" class="mini-btn gift-preset" data-gift="☕ Coffee, Cake &amp; Late-Night Drive Voucher! 🍰">☕ Coffee &amp; Cake</button>
+            <button type="button" class="mini-btn gift-preset" data-gift="🎬 Movie Night + Unlimited Popcorn on Me! 🍿">🎬 Movie Night</button>
+            <button type="button" class="mini-btn gift-preset" data-gift="🛍️ 1 Special Birthday Shopping / Gift Spree! 🎉">🛍️ Gift Spree</button>
+          </div>
+          <input id="setup-gift" type="text" maxlength="140" autocomplete="off" placeholder="Or type your own surprise gift voucher…">
+        </div>
+
+        <label class="field">
+          <span>Signed</span>
+          <input id="setup-signature" type="text" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="e.g. With love, Amith">
+        </label>
+      </section>
+
+      <section class="step" data-title="Photos and song" hidden>
+        <div class="field">
+          <span>Photos for their memories</span>
+          <div class="photo-list" id="setup-photos"></div>
+          <label class="photo-add" id="setup-add">
+            <input id="setup-files" type="file" accept="image/*" multiple hidden>
+            ➕ Add photos
+          </label>
+          <p class="sheet-note" id="setup-photo-note"></p>
+        </div>
+
+        <fieldset class="field">
+          <legend>Music for the party</legend>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="music" value="tune" checked><span>🎂 Birthday tune</span></label>
+            <label class="chip"><input type="radio" name="music" value="phone"><span>📱 A song from my phone</span></label>
+          </div>
+          <div class="song-pick" id="setup-song-pick" hidden>
+            <div class="song-row" id="setup-song" hidden>
+              <button class="song-play" id="setup-song-play" type="button" aria-label="Play or pause the song">▶</button>
+              <span class="song-name" id="setup-song-name"></span>
+              <button class="song-remove" id="setup-song-remove" type="button" aria-label="Remove the song">✕</button>
+            </div>
+            <label class="photo-add" id="setup-song-add">
+              <input id="setup-song-file" type="file" accept="audio/*,.mp3,.m4a,.aac,.ogg,.opus,.wav" hidden>
+              📂 Pick a song from this phone
+            </label>
+          </div>
+          <p class="sheet-note" id="setup-song-note"></p>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend>🎙️ Personal Voice Note Greeting (optional)</legend>
+          <div class="voice-rec-controls">
+            <button class="btn btn-ghost voice-rec-btn" id="setup-voice-rec-btn" type="button">🎙️ Record 15s Voice Wish</button>
+            <div class="song-row" id="setup-voice-row" hidden>
+              <button class="song-play" id="setup-voice-play" type="button" aria-label="Play voice wish">▶</button>
+              <span class="song-name" id="setup-voice-name">Voice Wish</span>
+              <button class="song-remove" id="setup-voice-remove" type="button" aria-label="Remove voice wish">✕</button>
+            </div>
+          </div>
+          <p class="sheet-note" id="setup-voice-note">Record your own voice saying Happy Birthday so they can play it inside the card!</p>
+        </fieldset>
+      </section>
+
+      <section class="step" data-title="Send it" hidden>
+        <ul class="send-summary" id="setup-summary"></ul>
+
+        <label class="field">
+          <span>Link to send them</span>
+          <input id="setup-link" type="text" readonly>
+        </label>
+        <p class="sheet-note" id="setup-note"></p>
+
+        <div class="send-actions">
+          <button class="btn" id="setup-share" type="button">📤 Send on WhatsApp</button>
+          <div class="send-actions-row">
+            <button class="btn btn-ghost" id="setup-sms" type="button">📱 Send SMS</button>
+            <button class="btn btn-ghost" id="setup-email" type="button">✉️ Send Email</button>
+          </div>
+          <div class="send-actions-row">
+            <button class="btn btn-ghost" id="setup-copy" type="button">📋 Copy link</button>
+            <button class="btn btn-ghost" id="setup-qr-toggle" type="button">🏁 QR Code</button>
+          </div>
+          <div class="qr-panel" id="setup-qr-panel" hidden>
+            <img id="setup-qr-img" alt="QR code for this birthday surprise link" width="180" height="180">
+            <p class="sheet-note">Scan with any phone camera to open the surprise!</p>
+          </div>
+          <button class="btn btn-ghost" id="setup-preview" type="button">👀 See what they'll see</button>
+        </div>
+        <button class="text-btn" id="setup-new" type="button">✨ Start a new surprise</button>
+      </section>
+
+      <div class="sheet-foot">
+        <div class="step-nav">
+          <button class="btn btn-ghost" id="setup-back" type="button">← Back</button>
+          <button class="btn" id="setup-next" type="button">Next →</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <footer class="credit">
+    <span class="badge">Built by <strong id="built-by"></strong></span>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="../script.js"></script>
+</body>
+</html>
