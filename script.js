@@ -184,8 +184,10 @@
     }
 
     const captions = sharedDetails.getAll("c");
-    person.photos = sharedDetails
-      .getAll("p")
+    const rawPhotoIds = sharedDetails.has("ps")
+      ? (sharedDetails.get("ps") || "").split(",").map((s) => s.trim()).filter(Boolean)
+      : sharedDetails.getAll("p");
+    person.photos = rawPhotoIds
       .map((id, i) => ({ id, caption: (captions[i] || "").slice(0, 60) }))
       // Only plain names get through, since they become part of an image address: a
       // Cloudinary name, or "~" and a file name for a photo kept on the computer
@@ -1613,13 +1615,13 @@
 
   $("#memories-btn").addEventListener("click", () => {
     show("memories");
-    // On phones, images rendered while #screen-memories was hidden can be aborted by the browser;
-    // reload the gallery whenever any photo hasn't finished loading yet
-    const hasUnloaded =
+    // Only reload if a photo failed (replaced by a placeholder or completed with 0 width),
+    // never abort images that are still actively downloading
+    const imgs = [...document.querySelectorAll("#gallery img.ph")];
+    const hasFailed =
       person.photos.length > 0 &&
-      (document.querySelectorAll("#gallery img.ph").length < person.photos.length ||
-        [...document.querySelectorAll("#gallery img.ph")].some((img) => !img.complete || img.naturalWidth === 0));
-    if (hasUnloaded) renderGallery();
+      (imgs.length < person.photos.length || imgs.some((img) => img.complete && img.naturalWidth === 0));
+    if (hasFailed) renderGallery();
   });
   $("#back-btn").addEventListener("click", () => show("message"));
 
@@ -1834,9 +1836,9 @@
     if (person.gift) details.set("gift", person.gift);
     if (person.song) details.set("song", person.song);
     if (person.voice) details.set("v", person.voice);
-    // Keep uploaded photo IDs near the front of the hash so messaging apps never truncate them behind long messages
+    // Keep uploaded photo IDs compact (ps=id1,id2,...) near the front of the hash so messaging apps never truncate them
     const sent = person.photos.filter((photo) => photo.id);
-    for (const photo of sent) details.append("p", photo.id);
+    if (sent.length) details.set("ps", sent.map((photo) => photo.id).join(","));
     // Captions line up with the photos by position, so send all of them or none
     if (sent.some((photo) => photo.caption)) {
       for (const photo of sent) details.append("c", photo.caption);
@@ -1885,10 +1887,15 @@
     const details = new URLSearchParams({ to: person.name, for: person.relation, on: `${person.day}-${person.month}`, edit: "1" });
     if (person.age) details.set("age", person.age);
     if (person.gift) details.set("gift", person.gift);
-    if (person.message) details.set("m", person.message);
-    if (person.signature && person.signature !== CONFIG.signature) details.set("s", person.signature);
     if (person.song) details.set("song", person.song);
     if (person.voice) details.set("v", person.voice);
+    const sent = person.photos.filter((photo) => photo.id);
+    if (sent.length) details.set("ps", sent.map((photo) => photo.id).join(","));
+    if (sent.some((photo) => photo.caption)) {
+      for (const photo of sent) details.append("c", photo.caption);
+    }
+    if (person.message) details.set("m", person.message);
+    if (person.signature && person.signature !== CONFIG.signature) details.set("s", person.signature);
     history.replaceState(null, "", `#${details.toString()}`);
   }
 
