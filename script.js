@@ -195,13 +195,24 @@
 
   // The address of a stored photo at a given size; Cloudinary resizes it on the way out
   const photoStorageReady = () => Boolean(CONFIG.photoStorage.cloudName && CONFIG.photoStorage.uploadPreset);
-  const storedPhoto = (id, size) => `https://res.cloudinary.com/${CONFIG.photoStorage.cloudName}/image/upload/${size}/${id}`;
-  const THUMB = "c_fill,g_auto,w_600,h_600,q_auto,f_auto";
-  const FULL = "c_limit,w_1600,h_1600,q_auto,f_auto";
+  const storedPhoto = (id, size) =>
+    size
+      ? `https://res.cloudinary.com/${CONFIG.photoStorage.cloudName}/image/upload/${size}/${id}`
+      : `https://res.cloudinary.com/${CONFIG.photoStorage.cloudName}/image/upload/${id}.jpg`;
+  // Use universal JPEG (f_jpg) instead of f_auto so mobile WebViews (WhatsApp, older iOS/Android) always decode reliably
+  const THUMB = "c_fill,g_auto,w_600,h_600,q_auto,f_jpg";
+  const FULL = "c_limit,w_1400,h_1400,q_auto,f_jpg";
   // Where a photo named in a link lives: on the computer running the site ("~" names),
   // or on Cloudinary
   const ASSET_ROOT = location.pathname.includes("/old-site") ? "../" : "";
   const photoAddress = (id, big) => (id.startsWith("~") ? `${ASSET_ROOT}photos/shared/${id.slice(1)}` : storedPhoto(id, big ? FULL : THUMB));
+  const photoFallbacks = (id, big) => {
+    if (!id || id.startsWith("~") || !CONFIG.photoStorage.cloudName) return [];
+    return [
+      storedPhoto(id, big ? "w_1200,q_auto,f_jpg" : "w_600,q_auto,f_jpg"),
+      storedPhoto(id, ""),
+    ];
+  };
 
   // What "Play Music" plays: this surprise's own song if it has one, else config.js's
   function songAddress() {
@@ -1408,13 +1419,28 @@
     return setVars(el("div", "ph", item.emoji), { g: item.gradient });
   }
 
-  // A photo element that turns into a placeholder frame if it cannot be loaded
-  function photoElement(src, caption, i) {
+  // A photo element with automatic fallback retries so slow mobile networks or WebViews never drop photos
+  function photoElement(src, caption, i, fallbacks = []) {
     const img = el("img", "ph");
-    img.src = src;
-    img.alt = caption;
+    img.alt = caption || `Memory ${i + 1}`;
     img.draggable = false;
-    img.addEventListener("error", () => img.replaceWith(placeholderTile(PLACEHOLDERS[i % PLACEHOLDERS.length])));
+    img.decoding = "async";
+    img.referrerPolicy = "no-referrer";
+    let attempt = 0;
+    const urls = [src, ...fallbacks];
+    img.src = urls[0];
+    img.addEventListener("error", () => {
+      attempt++;
+      if (attempt < urls.length) {
+        setTimeout(() => {
+          img.src = urls[attempt];
+        }, 350 * attempt);
+      } else {
+        const retryTile = placeholderTile(PLACEHOLDERS[i % PLACEHOLDERS.length]);
+        retryTile.dataset.retrySrc = urls[0];
+        img.replaceWith(retryTile);
+      }
+    });
     return img;
   }
 
@@ -1431,7 +1457,7 @@
     if (ownPhotos.length) {
       memories = ownPhotos.map((photo, i) => ({
         caption: photo.caption,
-        picture: (big) => photoElement(photo.src || photoAddress(photo.id, big), photo.caption, i),
+        picture: (big) => photoElement(photo.src || photoAddress(photo.id, big), photo.caption, i, photo.src ? [] : photoFallbacks(photo.id, big)),
       }));
     } else if (CONFIG.photos.length) {
       memories = CONFIG.photos.map((photo, i) => ({
@@ -1585,7 +1611,16 @@
   replyBtn.textContent = `💌 Send ${CONFIG.builtBy} a reply`;
   replyBtn.href = `https://wa.me/${CONFIG.reply.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(CONFIG.reply.message)}`;
 
-  $("#memories-btn").addEventListener("click", () => show("memories"));
+  $("#memories-btn").addEventListener("click", () => {
+    show("memories");
+    // On phones, images rendered while #screen-memories was hidden can be aborted by the browser;
+    // reload the gallery whenever any photo hasn't finished loading yet
+    const hasUnloaded =
+      person.photos.length > 0 &&
+      (document.querySelectorAll("#gallery img.ph").length < person.photos.length ||
+        [...document.querySelectorAll("#gallery img.ph")].some((img) => !img.complete || img.naturalWidth === 0));
+    if (hasUnloaded) renderGallery();
+  });
   $("#back-btn").addEventListener("click", () => show("message"));
 
   // Draws the personalized birthday keepsake card onto a high-DPI canvas and downloads it as a PNG
@@ -1797,17 +1832,17 @@
     const details = new URLSearchParams({ to: person.name, for: person.relation, on: `${person.day}-${person.month}` });
     if (person.age) details.set("age", person.age);
     if (person.gift) details.set("gift", person.gift);
-    if (person.message) details.set("m", person.message);
-    if (person.signature && person.signature !== CONFIG.signature) details.set("s", person.signature);
     if (person.song) details.set("song", person.song);
     if (person.voice) details.set("v", person.voice);
-    // Only uploaded photos can travel in the link; ones kept on this device cannot
+    // Keep uploaded photo IDs near the front of the hash so messaging apps never truncate them behind long messages
     const sent = person.photos.filter((photo) => photo.id);
     for (const photo of sent) details.append("p", photo.id);
     // Captions line up with the photos by position, so send all of them or none
     if (sent.some((photo) => photo.caption)) {
       for (const photo of sent) details.append("c", photo.caption);
     }
+    if (person.message) details.set("m", person.message);
+    if (person.signature && person.signature !== CONFIG.signature) details.set("s", person.signature);
     const site = CONFIG.siteUrl
       ? CONFIG.siteUrl + (CONFIG.siteUrl.endsWith("/") ? "" : "/")
       : wifiAddress || location.origin + location.pathname;

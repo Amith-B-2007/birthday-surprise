@@ -1085,11 +1085,20 @@ body.night .tracker span.done { background: rgba(255, 255, 255, .26); }
   display: grid;
   place-items: center;
   width: 100%;
-  aspect-ratio: 1;
+  aspect-ratio: 1 / 1;
   border-radius: 2px;
-  object-fit: cover;
   font-size: 3rem;
   background: var(--g, #fde2e8);
+}
+
+/* Mobile Safari/WebViews require display: block on <img> inside <button> so images never collapse */
+.polaroid img.ph {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  object-position: center;
 }
 
 .polaroid .caption {
