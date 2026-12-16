@@ -2894,6 +2894,27 @@ body.night .tracker span { background: rgba(255, 255, 255, .1); }
   gap: 8px;
 }
 
+.field-row-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.field-row-head > span {
+  font-size: .82rem;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: #e3d7ff;
+}
+
+.open-now-toggle {
+  margin-top: 10px;
+  width: 100%;
+}
+
 .gift-preset-chips {
   margin-bottom: 10px;
 }

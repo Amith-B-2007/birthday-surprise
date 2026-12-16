@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fredoka:wght@400;500;600;700&family=Pacifico&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../style.css?v=20261216">
+  <link rel="stylesheet" href="../style.css?v=20261216e">
 </head>
 <body data-screen="countdown">
   <div class="sky" aria-hidden="true">
@@ -202,12 +202,19 @@
         </fieldset>
 
         <div class="field">
-          <span>Their birthday &amp; turning age (optional)</span>
+          <div class="field-row-head">
+            <span>Their birthday &amp; turning age (optional)</span>
+            <button id="setup-today-btn" class="mini-btn" type="button">🎂 Set to Today</button>
+          </div>
           <div class="date-age-row">
             <select id="setup-day" aria-label="Day"></select>
             <select id="setup-month" aria-label="Month"></select>
             <input id="setup-age" type="number" min="1" max="120" placeholder="Age (e.g. 22)" aria-label="Turning age">
           </div>
+          <label class="surprise-toggle open-now-toggle">
+            <input type="checkbox" id="setup-open-now">
+            <span>🔓 Open immediately (don't lock with countdown)</span>
+          </label>
         </div>
       </section>
 
@@ -318,10 +325,10 @@
   </div>
 
   <footer class="credit">
-    <span class="badge">Built by <strong id="built-by"></strong></span>
+    <span class="badge">Built by <strong id="built-by">Amith</strong></span>
   </footer>
 
-  <script src="config.js?v=20261216b"></script>
-  <script src="../script.js?v=20261216b"></script>
+  <script src="config.js?v=20261216h"></script>
+  <script src="../script.js?v=20261216h"></script>
 </body>
 </html>

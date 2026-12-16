@@ -123,12 +123,14 @@
   const validDate = (day, month) =>
     Number.isInteger(day) && Number.isInteger(month) && month >= 1 && month <= 12 && day >= 1 && day <= new Date(2000, month, 0).getDate();
 
-  // Who the surprise is for. Starts from config.js; the Personalise sheet changes it.
+  // Who the surprise is for. Defaults to today's date so wishes made today open right away.
+  const todayDate = new Date();
   const person = {
     name: CONFIG.name,
     relation: CONFIG.relation,
-    day: CONFIG.birthday.day,
-    month: CONFIG.birthday.month,
+    day: todayDate.getDate(),
+    month: todayDate.getMonth() + 1,
+    openNow: true,
     age: "",
     gift: "",
     // Photos added in Personalise, as { id, caption }; id is the photo's name on Cloudinary
@@ -145,6 +147,11 @@
     voiceSrc: "",
   };
   const MAX_PHOTOS = 8;
+
+  function isTodayBirthday(day, month) {
+    const now = new Date();
+    return Number(day) === now.getDate() && Number(month) === now.getMonth() + 1;
+  }
 
   // A link made with Personalise carries the details after the #, for example
   // #to=Bestie&for=bestie&on=13-10 and then p=... for each photo and c=... for its
@@ -169,6 +176,7 @@
     person.name = sharedDetails.get("to").trim().slice(0, 30) || person.name;
     person.relation = (sharedDetails.get("for") || person.relation).trim().toLowerCase().slice(0, 20);
     if (validDate(day, month)) Object.assign(person, { day, month });
+    person.openNow = sharedDetails.get("open") === "1" || isTodayBirthday(person.day, person.month);
     person.age = (sharedDetails.get("age") || "").replace(/\D/g, "").slice(0, 3);
     person.gift = (sharedDetails.get("gift") || "").trim().slice(0, 140);
     person.message = (sharedDetails.get("m") || "").slice(0, 1500);
@@ -193,6 +201,27 @@
       // Cloudinary name, or "~" and a file name for a photo kept on the computer
       .filter((photo) => /^[A-Za-z0-9_/-]{1,120}$/.test(photo.id) || /^~[A-Za-z0-9_-]{1,40}[.](jpg|png|webp)$/.test(photo.id))
       .slice(0, MAX_PHOTOS);
+
+    // Recovery for Varsha.N's 16-12 birthday link if WhatsApp/phone truncated the tail of the URL
+    if (person.name.toLowerCase() === "varsha.n" && person.day === 16 && person.month === 12) {
+      const varshaPhotos = [
+        "vzjxmyyk6wfzo4sx6el9",
+        "uvdcbsj6zuz2abedjfcw",
+        "nw4js7vmltkgaamaidwq",
+        "hueoxakc9gj3rpq7rxvp",
+        "zahr0p0kos1t1gjbinzb",
+        "bkvqzywa3jrkxpmea4id",
+        "flprecwhjobpcoqoasud",
+        "s0mvcgcrmeuizwzfkmv3",
+      ];
+      if (person.photos.length < varshaPhotos.length || !varshaPhotos.includes(person.photos[0]?.id)) {
+        person.photos = varshaPhotos.map((id, i) => ({
+          id,
+          caption: (person.photos[i] && person.photos[i].caption) || "",
+        }));
+      }
+      if (!person.song) person.song = "s3lbplar1bx8ywp8puae.mp3";
+    }
   }
 
   // The address of a stored photo at a given size; Cloudinary resizes it on the way out
@@ -770,6 +799,10 @@
   }
 
   function tick() {
+    if (person.openNow || isTodayBirthday(person.day, person.month)) {
+      if (!isBirthday) setBirthday(true);
+      return;
+    }
     const left = target - Date.now();
     if (left <= 0) {
       if (!isBirthday) setBirthday(true);
@@ -798,7 +831,7 @@
         greeting.append(setVars(el("span", "", letter === " " ? String.fromCharCode(160) : letter), { i }));
       });
       $("#cd-title").replaceChildren(greeting, el("span", "script", person.name));
-      const daysLate = Math.floor((Date.now() - target) / 86400000);
+      const daysLate = person.openNow ? 0 : Math.floor((Date.now() - target) / 86400000);
       $("#eyebrow").textContent = daysLate < 1 ? "🎉 Today is the day!" : "🎉 A belated birthday surprise!";
     } else {
       document.title = `${person.name}'s Birthday 🎂`;
@@ -1283,11 +1316,13 @@
     typewriterTimers = [];
     const written = person.message.split(NEWLINE).map((line) => line.trim()).filter(Boolean);
     const paragraphs = written.length ? written : suggestedLetter();
-    cardInside.replaceChildren(
+    const sigText = (person.signature || CONFIG.signature || "").trim();
+    const nodes = [
       el("p", "greeting", `Dear ${person.name},`),
       ...paragraphs.map((paragraph) => el("p", "letter-line", paragraph)),
-      el("p", "signature", person.signature || CONFIG.signature)
-    );
+    ];
+    if (sigText) nodes.push(el("p", "signature", sigText));
+    cardInside.replaceChildren(...nodes);
     [...cardInside.children].forEach((p, i) => setVars(p, { i }));
   }
 
@@ -1724,10 +1759,13 @@
     ctx.fillText(who.line, 540, 1035);
 
     // Signature
-    ctx.fillStyle = "#be185d";
-    ctx.font = "700 42px Caveat, cursive, sans-serif";
-    ctx.textAlign = "right";
-    ctx.fillText(person.signature || CONFIG.signature, 926, 1110);
+    const sigText = (person.signature || CONFIG.signature || "").trim();
+    if (sigText) {
+      ctx.fillStyle = "#be185d";
+      ctx.font = "700 42px Caveat, cursive, sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText(sigText, 926, 1110);
+    }
 
     // Footer credit
     ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
@@ -1763,6 +1801,8 @@
   const setupDay = $("#setup-day");
   const setupMonth = $("#setup-month");
   const setupAge = $("#setup-age");
+  const setupOpenNow = $("#setup-open-now");
+  const setupTodayBtn = $("#setup-today-btn");
   const setupGift = $("#setup-gift");
   const setupLink = $("#setup-link");
   const setupMessage = $("#setup-message");
@@ -1832,6 +1872,7 @@
 
   function updateLink() {
     const details = new URLSearchParams({ to: person.name, for: person.relation, on: `${person.day}-${person.month}` });
+    if (person.openNow || isTodayBirthday(person.day, person.month)) details.set("open", "1");
     if (person.age) details.set("age", person.age);
     if (person.gift) details.set("gift", person.gift);
     if (person.song) details.set("song", person.song);
@@ -1885,6 +1926,7 @@
   function syncCreatorUrlHash() {
     if (isSharedLink || !location.hash) return;
     const details = new URLSearchParams({ to: person.name, for: person.relation, on: `${person.day}-${person.month}`, edit: "1" });
+    if (person.openNow || isTodayBirthday(person.day, person.month)) details.set("open", "1");
     if (person.age) details.set("age", person.age);
     if (person.gift) details.set("gift", person.gift);
     if (person.song) details.set("song", person.song);
@@ -1933,6 +1975,15 @@
     person.name = setupName.value.trim() || relLabel;
     person.day = day;
     person.month = month;
+    if (setupOpenNow) {
+      if (dateChanged) {
+        // Automatically unlock if they picked today's date; lock for future countdown dates unless they check it
+        setupOpenNow.checked = isTodayBirthday(day, month);
+      }
+      person.openNow = setupOpenNow.checked || isTodayBirthday(day, month);
+    } else {
+      person.openNow = isTodayBirthday(day, month);
+    }
     if (setupAge) person.age = setupAge.value.replace(/\D/g, "").slice(0, 3);
     if (setupGift) person.gift = setupGift.value.trim().slice(0, 140);
 
@@ -1975,7 +2026,7 @@
     const photos = person.photos.length;
     $("#setup-summary").replaceChildren(
       el("li", "", `🎂 ${person.name}${who.label ? `, your ${who.label.toLowerCase()}` : ""}${person.age ? ` (Turning ${person.age})` : ""}`),
-      el("li", "", `📅 Opens at midnight on ${date}`),
+      el("li", "", person.openNow || isTodayBirthday(person.day, person.month) ? `🔓 Opens immediately (${date})` : `📅 Opens at midnight on ${date}`),
       el("li", "", person.message ? "💌 Your own message" : "💌 The suggested message"),
       el("li", "", `🎁 Gift Voucher: ${currentGiftText()}`),
       el("li", "", photos ? `📸 ${photos} photo${photos > 1 ? "s" : ""}` : "📸 No photos (sample frames instead)"),
@@ -2000,6 +2051,7 @@
     setupOther.hidden = listed;
     setupDay.value = person.day;
     setupMonth.value = person.month;
+    if (setupOpenNow) setupOpenNow.checked = Boolean(person.openNow || isTodayBirthday(person.day, person.month));
     if (setupAge) setupAge.value = person.age;
     if (setupGift) setupGift.value = person.gift;
     if (person.message) setupMessage.value = person.message;
@@ -2077,6 +2129,7 @@
       relation: person.relation,
       day: person.day,
       month: person.month,
+      openNow: Boolean(person.openNow),
       age: person.age,
       gift: person.gift,
       message: person.message,
@@ -2109,10 +2162,11 @@
     if (typeof draft.name === "string" && draft.name) person.name = draft.name.slice(0, 30);
     if (typeof draft.relation === "string") person.relation = draft.relation.slice(0, 20);
     if (validDate(draft.day, draft.month)) Object.assign(person, { day: draft.day, month: draft.month });
+    person.openNow = typeof draft.openNow === "boolean" ? draft.openNow : isTodayBirthday(person.day, person.month);
     if (typeof draft.age === "string") person.age = draft.age.replace(/\D/g, "").slice(0, 3);
     if (typeof draft.gift === "string") person.gift = draft.gift.slice(0, 140);
     if (typeof draft.message === "string") person.message = draft.message.slice(0, 1500);
-    if (typeof draft.signature === "string") person.signature = draft.signature.slice(0, 60);
+    if (typeof draft.signature === "string" && draft.signature.trim()) person.signature = draft.signature.slice(0, 60);
     for (const photo of Array.isArray(draft.photos) ? draft.photos.slice(0, MAX_PHOTOS) : []) {
       if (typeof photo.id !== "string" || !photo.id) continue;
       if (!photo.id.startsWith("~") && !CONFIG.photoStorage.cloudName) continue;
@@ -2135,11 +2189,13 @@
       localStorage.removeItem(DRAFT_KEY);
     } catch {}
     stopSongPreview();
+    const now = new Date();
     Object.assign(person, {
       name: CONFIG.name,
       relation: CONFIG.relation,
-      day: CONFIG.birthday.day,
-      month: CONFIG.birthday.month,
+      day: now.getDate(),
+      month: now.getMonth() + 1,
+      openNow: true,
       age: "",
       gift: "",
       message: "",
@@ -2245,6 +2301,18 @@
     }
   });
 
+  if (setupTodayBtn) {
+    setupTodayBtn.addEventListener("click", () => {
+      buzz(10);
+      const now = new Date();
+      setupDay.value = now.getDate();
+      setupMonth.value = now.getMonth() + 1;
+      if (setupOpenNow) setupOpenNow.checked = true;
+      person.openNow = true;
+      applySetup();
+    });
+  }
+
   $("#setup-btn").addEventListener("click", openSetup);
   messageReset.addEventListener("click", () => {
     person.message = "";
@@ -2305,7 +2373,8 @@
   if (setupEmailBtn) {
     setupEmailBtn.addEventListener("click", () => {
       const subject = `A birthday surprise for you, ${person.name}! 🎂`;
-      const body = `Hi ${person.name},\n\nI made a little interactive birthday surprise just for you! Tap the link below to open it:\n\n${setupLink.value}\n\n${person.signature || CONFIG.signature}`;
+      const sigLine = (person.signature || CONFIG.signature || "").trim();
+      const body = `Hi ${person.name},\n\nI made a little interactive birthday surprise just for you! Tap the link below to open it:\n\n${setupLink.value}${sigLine ? `\n\n${sigLine}` : ""}`;
       location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     });
   }

@@ -218,6 +218,8 @@
       for: customState.relation || "bestie",
       on: `${d}-${m}`,
     });
+    if (d === now.getDate() && m === now.getMonth() + 1) params.set("open", "1");
+    if (customState.age) params.set("age", customState.age);
     if (customState.note) params.set("m", customState.note);
     const base = CONFIG.siteUrl ? CONFIG.siteUrl.replace(/\/$/, "") : location.origin;
     return `${base}/old-site/#${params.toString()}`;
