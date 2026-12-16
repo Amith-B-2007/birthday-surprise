@@ -41,7 +41,7 @@ const CONFIG = {
   // To set your own default here, one string per paragraph:
   //   message: ["Happy Birthday! 🎂", "You are the best...", "See you soon!"],
   message: [],
-  signature: "With love, Amith",
+  signature: "",
 
   // Where photos and songs added in Personalise are kept, so the birthday person gets them.
   // Both come from your free Cloudinary account: cloudName is shown on its dashboard,

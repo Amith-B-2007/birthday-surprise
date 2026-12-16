@@ -2166,7 +2166,10 @@
     if (typeof draft.age === "string") person.age = draft.age.replace(/\D/g, "").slice(0, 3);
     if (typeof draft.gift === "string") person.gift = draft.gift.slice(0, 140);
     if (typeof draft.message === "string") person.message = draft.message.slice(0, 1500);
-    if (typeof draft.signature === "string" && draft.signature.trim()) person.signature = draft.signature.slice(0, 60);
+    if (typeof draft.signature === "string") {
+      const cleanSig = draft.signature.trim();
+      person.signature = cleanSig.toLowerCase() === "with love, amith" ? "" : cleanSig.slice(0, 60);
+    }
     for (const photo of Array.isArray(draft.photos) ? draft.photos.slice(0, MAX_PHOTOS) : []) {
       if (typeof photo.id !== "string" || !photo.id) continue;
       if (!photo.id.startsWith("~") && !CONFIG.photoStorage.cloudName) continue;
