@@ -15,7 +15,7 @@ const CONFIG = {
   birthday: { month: 10, day: 13 },
 
   // Shown in the "Built by" badge at the bottom of every page
-  builtBy: "Amith",
+  builtBy: "Ragii",
 
   // The site's full address once it is online, e.g. "https://my-surprise.vercel.app".
   // WhatsApp needs it to show the preview picture when the link is shared.

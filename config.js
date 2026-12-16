@@ -1,7 +1,7 @@
 // Settings for the One-Tap Birthday Wish sender (and defaults for the site).
 const CONFIG = {
   // Your name, shown in the "Built by" badge and used to sign messages
-  builtBy: "Amith",
+  builtBy: "Ragii",
 
   // Default signature at the end of every birthday message
   signature: "– Amith",

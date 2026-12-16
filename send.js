@@ -795,7 +795,7 @@
     ctx.fillStyle = theme.footerText;
     ctx.font = "600 24px Fredoka, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(`✨ Sent with love by ${CONFIG.builtBy || "Amith"} ✨`, 540, 1295);
+    ctx.fillText(`✨ Sent with love by ${CONFIG.builtBy || "Ragii"} ✨`, 540, 1295);
 
     const a = document.createElement("a");
     const slug = (state.name || "friend").toLowerCase().replace(/[^a-z0-9]+/g, "-");
@@ -1296,7 +1296,7 @@
 
   /* ---------- Start ---------- */
 
-  $("#built-by").textContent = CONFIG.builtBy || "Amith";
+  $("#built-by").textContent = CONFIG.builtBy || "Ragii";
   loadFromHash();
   renderPage();
   renderRoster();
