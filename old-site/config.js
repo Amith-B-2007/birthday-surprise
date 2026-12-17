@@ -15,7 +15,7 @@ const CONFIG = {
   birthday: { month: 10, day: 13 },
 
   // Shown in the "Built by" badge at the bottom of every page
-  builtBy: "Ragii",
+  builtBy: "Amith",
 
   // The site's full address once it is online, e.g. "https://my-surprise.vercel.app".
   // WhatsApp needs it to show the preview picture when the link is shared.
@@ -41,7 +41,7 @@ const CONFIG = {
   // To set your own default here, one string per paragraph:
   //   message: ["Happy Birthday! 🎂", "You are the best...", "See you soon!"],
   message: [],
-  signature: "",
+  signature: "With love, Amith",
 
   // Where photos and songs added in Personalise are kept, so the birthday person gets them.
   // Both come from your free Cloudinary account: cloudName is shown on its dashboard,
